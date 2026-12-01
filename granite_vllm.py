@@ -95,8 +95,15 @@ def extract(img: bytes, mime: str) -> dict:
             for c in chunk.get("choices", []):
                 text.append((c.get("delta") or {}).get("content") or "")
                 finish = c.get("finish_reason") or finish
-    return {"text": "".join(text), "finish_reason": finish, "usage": usage, "latency_s": round(time.time() - t0, 2),
-            "model_id": GRANITE["id"], "model_revision": GRANITE["revision"], "vllm": VLLM_SPEC, "transformers": TRANSFORMERS,
+    latency = round(time.time() - t0, 2)
+    try:  # the actual nightly build serving this request, not the install spec
+        vreq = urllib.request.Request(url.rsplit("/v1/", 1)[0] + "/version",
+                                      headers={"Authorization": "Bearer " + os.environ["VLLM_API_KEY"]})
+        served = json.loads(urllib.request.urlopen(vreq, timeout=30).read())["version"]
+    except Exception as e:  # metadata only; never fail the extraction over it
+        served = f"unknown ({type(e).__name__})"
+    return {"text": "".join(text), "finish_reason": finish, "usage": usage, "latency_s": latency,
+            "model_id": GRANITE["id"], "model_revision": GRANITE["revision"], "vllm": served, "vllm_spec": VLLM_SPEC, "transformers": TRANSFORMERS,
             "mtp": MTP, "gpu": GPU}
 
 
