@@ -89,6 +89,22 @@ to `/data/hf-cache`, several minutes); later cold starts reuse the Volume caches
 Cost: scales to zero (`min_containers=0`, `scaledown_window=300`), billed per second while up. Default GPU L40S
 (~$1.95/hr per modal.com/pricing, verify current rate); override with `SOMA_VLLM_GPU=A10|A100-80GB|H100`.
 
+## Granite Docling vLLM endpoint (separate app `granite-vllm`, `granite_vllm.py`)
+
+Same UX as Soma, for `ibm-granite/granite-docling-v2-2b` (revision pinned in `configs/pilot.yaml`, served as `granite`).
+Reuses the `soma-vllm-key` secret, the Volume and HF cache; imports helpers from `soma_vllm.py` (unchanged).
+Per the model card: vLLM nightly + `transformers==5.23.0` (vLLM 0.34.0 pins `transformers<5.23.0`), `--model-impl transformers`,
+MTP with 3 draft tokens, prompt `<doclang>` with no system prompt, `skip_special_tokens=false`.
+
+```bash
+uv run modal deploy granite_vllm.py
+uv run modal run granite_vllm.py --pdf data/src/benin.pdf --page 8 --out data/granite_out/p8   # .txt (raw DocLang) + .meta.json
+uv run modal app stop granite-vllm
+```
+
+Env: `GRANITE_VLLM_GPU` (default L40S), `GRANITE_MTP=0` disables speculative decoding, `GRANITE_VLLM_SPEC=vllm==X` pins a
+release once one supports Granite Docling (default is the nightly, so rebuilds are not reproducible).
+
 ## Release metrics (plan section 3)
 
 - **Block F1 / match coverage**: one-to-one block matching, compatible label, box IoU >= 0.5.
