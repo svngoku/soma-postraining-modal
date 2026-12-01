@@ -1,0 +1,55 @@
+# Pilot defaults (plan sections 1, 3, 4). Starting points, not tuned values.
+seed: 42
+
+render:
+  long_edge: 1792        # px, aspect preserved, RGB PNG
+  workers: 8             # process workers (matches cpu=8)
+  pages_per_shard: 8
+
+modal:
+  app: soma-post-training
+  volume: soma-posttrain-data
+  hf_secret_default: huggingface-secret   # override with env SOMA_HF_SECRET
+  price_h200_16c_32gib_per_hr: 5.55
+  cpu:                    # milestone 1: ingest, render, audit
+    cpu: 8
+    memory: 16384
+    timeout: 3600
+  gpu:                    # gated: needs --confirm-paid
+    gpu: H200
+    cpu: 16
+    memory: 32768
+    timeout: 1800
+    max_pages: 100        # shard cap per infer call
+  volume_budget_gib: [25, 50]
+
+splits:
+  dev_pages: 100
+  dev_strata: {illustrated: 40, dense_or_multicolumn: 30, tables_or_aligned: 30}
+  blind_pages: [200, 300]
+  speed_sample_pages: [500, 1000]
+  train_pages: [1000, 2000]
+
+models:
+  granite:
+    id: ibm-granite/granite-docling-v2-2b
+    revision: a1b4c952511c391036c850cf755bded552734f4d
+    prompt: "<doclang>"    # no system prompt; decode with skip_special_tokens=False
+    max_new_tokens: 16384
+  soma:
+    id: AminiTech/Soma-1X-lite
+    revision: 8f320903089dcc088eb8c87f08f5ea164339992b
+    max_new_tokens: 16384  # system_prompt.txt / user_prompt.txt pulled at this revision
+
+training:
+  precision: bf16
+  lora: {rank: 16, alpha: 32}
+  learning_rate: 1.0e-4
+  epochs: 1
+  micro_batch: 1
+  grad_accum: 8
+  gradient_checkpointing: true
+  use_cache: false
+  freeze: [vision_encoder, embeddings]
+  max_length: null         # never silently truncate
+  mixed_arm: {gold: 0.33, teacher: 0.67}

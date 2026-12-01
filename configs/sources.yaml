@@ -1,0 +1,35 @@
+# Rights allowlist. Only training_use: approved sources are ever fetched or rendered.
+# A reviewer must record the exact edition, evidence URL, and separate training / redistribution decisions.
+# Unresolved decisions stay "pending".
+bucket: Svngoku/open-africans-books
+sources:
+  - work_id: benin-1900-catalog
+    doc_id: si-benin-1900
+    edition: "Smithsonian Libraries digital edition of Antique works of art from Benin (1900)"
+    source_uri: https://library.si.edu/digital-library/book/antiqueworksofar00pitt
+    rights_evidence_uri: https://library.si.edu/digital-library/book/antiqueworksofar00pitt  # Smithsonian CC0 statement
+    training_use: approved
+    redistribution: approved
+    split: dev
+    languages: [en]
+    bucket_path: "Antique Works of Art From Benin_ Collected by Lieutenant-General Pitt Rivers - Augustus Henry Lane-Fox Pitt Rivers.pdf"  # verified in bucket listing 2026-12-01, 12562724 bytes
+  - work_id: kongo-dictionary-1887
+    doc_id: bentley-kongo-1887
+    edition: "Bentley, Dictionary and grammar of the Kongo language (1887): edition pending review"
+    source_uri: https://openlibrary.org/books/OL26706444M/Dictionary_and_grammar_of_the_Kongo_language
+    rights_evidence_uri: ""
+    training_use: pending
+    redistribution: pending
+    split: train
+    languages: [kg]
+    bucket_path: ""  # not in bucket as of 2026-12-01; upload a reviewed edition first
+  - work_id: lingala-grammar-1904
+    doc_id: deboeck-lingala-1904
+    edition: "de Boeck, Lingala grammar (1904): edition pending review"
+    source_uri: https://glottolog.org/resource/reference/id/110580
+    rights_evidence_uri: ""
+    training_use: pending
+    redistribution: pending
+    split: train
+    languages: [ln]
+    bucket_path: ""  # not in bucket as of 2026-12-01; upload a reviewed edition first

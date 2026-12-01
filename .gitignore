@@ -1,0 +1,16 @@
+# data, weights, checkpoints, secrets
+data/
+runs/
+*.safetensors
+*.pt
+*.bin
+*.gguf
+checkpoints/
+adapters/
+.env
+.env.*
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.modal/

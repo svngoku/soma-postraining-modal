@@ -1,0 +1,40 @@
+[project]
+name = "soma-posttrain"
+version = "0.1.0"
+description = "Granite Docling -> Soma post-training pipeline (milestone 1: ingest, render, audit)"
+authors = [
+    { name = "chrysniongolo", email = "marymarty104@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub==2.5.0",
+    "pillow>=13.0.0",
+    "pymupdf>=2.2",
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+soma-posttrain = "soma_posttrain.cli:main"
+
+[project.optional-dependencies]
+gpu = [
+    "accelerate>=1.16.0",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "transformers==5.23.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]  # macOS keeps re-flagging the editable .pth hidden; Python then skips it
+filterwarnings = ["ignore:builtin type.*:DeprecationWarning"]
+
+[dependency-groups]
+dev = [
+    "modal==1.2.2",
+    "pytest>=9.2.0",
+]
